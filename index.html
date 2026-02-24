@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Cameron</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: black;
+            color: white;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 10pt;
+            overflow: hidden;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 30px;
+            z-index: 200;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-left h1 {
+            font-size: 10pt;
+            font-weight: normal;
+            margin-bottom: 3px;
+        }
+
+        .header-left a {
+            color: white;
+            text-decoration: none;
+            font-size: 10pt;
+        }
+
+        .header-left a:hover {
+            text-decoration: underline;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .newsletter-form input {
+            background-color: transparent;
+            border: 0.5px solid white;
+            color: white;
+            padding: 3px 8px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 10pt;
+            width: 250px;
+        }
+
+        .newsletter-form button {
+            background-color: white;
+            color: black;
+            border: none;
+            padding: 3px 10px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 10pt;
+            cursor: pointer;
+        }
+
+        .newsletter-form button:hover {
+            background-color: #ddd;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .exhibitions-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 350px;
+            height: 100vh;
+            overflow-y: auto;
+            padding-left: 30px;
+            padding-top: 180px;
+            z-index: 50;
+        }
+
+        .exhibitions-sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .exhibitions-sidebar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .exhibition-item {
+            margin-bottom: 30px;
+        }
+
+        .exhibition-title {
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .exhibition-item p {
+            margin-bottom: 3px;
+        }
+
+        .image-list {
+            display: none;
+            margin-top: 15px;
+            padding-left: 30px;
+        }
+
+        .image-list.active {
+            display: block;
+        }
+
+        .document-link {
+            cursor: pointer;
+            padding: 5px 0;
+            color: #aaa;
+            display: inline-block;
+        }
+
+        .document-link:hover {
+            color: white;
+            font-style: italic;
+        }
+
+        .image-item {
+            cursor: pointer;
+            padding: 5px 0;
+            color: #aaa;
+            display: block;
+        }
+
+        .image-item:hover {
+            color: white;
+            font-style: italic;
+        }
+
+        .image-item.active-image {
+            font-weight: bold;
+            color: white;
+            font-style: normal;
+        }
+
+        .image-item.preview-next,
+        .image-item.preview-prev {
+            font-style: italic;
+            color: white;
+        }
+
+        .gallery-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+            position: relative;
+        }
+
+        .preview-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 555px;
+            max-height: 740px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+
+        .preview-overlay.active {
+            opacity: 0.5;
+        }
+
+        .preview-overlay img {
+            max-width: 555px;
+            max-height: 740px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .image-display {
+            max-width: 555px;
+            max-height: 740px;
+            display: none;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .image-display.active {
+            display: block;
+        }
+
+        .image-display img {
+            max-width: 555px;
+            max-height: 740px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .image-navigation {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 20pt;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: all;
+            cursor: pointer;
+        }
+
+        .image-navigation:hover {
+            opacity: 1;
+        }
+
+        .nav-left {
+            left: 0;
+        }
+
+        .nav-right {
+            right: 0;
+        }
+
+        .exhibition-title-text {
+            font-weight: bold;
+            font-style: italic;
+        }
+
+                        .artwork-title {
+            font-style: italic;
+        }
+
+        #artworkYear {
+            font-style: normal;
+        }
+    
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-container {
+            position: relative;
+            max-width: 96vw;
+            max-height: 96vh;
+        }
+
+        .lightbox img {
+            max-width: 96vw;
+            max-height: 96vh;
+            object-fit: contain;
+            cursor: pointer;
+            display: block;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background-color: transparent;
+            color: black;
+            border: 0.5px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20pt;
+            cursor: pointer;
+            font-family: 'Times New Roman', Times, serif;
+            z-index: 1001;
+        }
+
+        .lightbox-close:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .lightbox-close:hover {
+            background-color: white;
+            color: black;
+            border-color: black;
+        }
+    
+
+        .image-caption {
+            position: absolute;
+            left: calc(50% + 277.5px + 5px);
+            top: calc(50% - 208px);
+            max-width: 300px;
+            display: none;
+        }
+
+        .image-caption.active {
+            display: block;
+        }
+
+        .image-caption p {
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>New Cameron</h1>
+            <a href="mailto:newcameron1@protonmail.com">newcameron1@protonmail.com</a>
+        </div>
+        <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Type Email for Newsletter" required>
+            <button type="submit">Subscribe</button>
+        </form>
+    </header>
+
+    <div class="main-container">
+        <div class="exhibitions-sidebar">
+            <div class="exhibition-item">
+                <div class="exhibition-title">
+                    <p><span class="upcoming-blink">Upcoming:</span></p>
+                    <p><strong class="exhibition-title-text">Radio</strong></p>
+                    <p>Printed matter</p>
+                    <p>published in conjunction with</p>
+                </div>
+            </div>
+
+            <div class="exhibition-item">
+                <div class="exhibition-title" onclick="toggleExhibition(this, 0)">
+                    <p><strong class="exhibition-title-text">Radio</strong></p>
+                    <p>Hagen Eberle, Matthias Holznagel</p>
+                    <p>December 20 2025–January 4 2026</p>
+                    <p>Goethe Institut New York</p>
+                    <p>New York City</p>
+                </div>
+                <div class="image-list" id="images-0">
+                    <div class="document-link" onclick="downloadDocument(event, 'press-release')">Press Release</div>
+                    <div style="margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery-area">
+            <div class="preview-overlay" id="previewOverlay">
+                <img src="" alt="Preview Image" id="previewImage">
+            </div>
+            <div class="image-display" id="imageDisplay" onclick="openLightbox(event)">
+                <img src="" alt="Exhibition Image" id="displayedImage">
+                <div class="image-navigation nav-left" onclick="navigateImage(-1); event.stopPropagation();" onmouseover="previewNavigate(-1)" onmouseout="clearPreview()">
+                    ←
+                </div>
+                <div class="image-navigation nav-right" onclick="navigateImage(1); event.stopPropagation();" onmouseover="previewNavigate(1)" onmouseout="clearPreview()">
+                    →
+                </div>
+            </div>
+            <div class="image-caption" id="imageCaption">
+                <p id="artistName">Matthias Holznagel</p>
+                <p id="artworkTitle" class="artwork-title">Hardwear of I soul, <span id="artworkYear">2025</span></p>
+                <p id="artworkMaterials">lime, city</p>
+                <p id="artworkDimensions">variable</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <a class="footer-link" onclick="openTCLightbox()">T&C</a>
+    </footer>
+
+    <footer>
+        <a class="footer-link" onclick="openTCLightbox()">T&C</a>
+    </footer>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-container" onclick="event.stopPropagation()">
+            <img src="" alt="Full Size Image" id="lightboxImage">
+            <div class="lightbox-close" onclick="closeLightbox()">×</div>
+        </div>
+    </div>
+
+    <div class="tc-lightbox" id="tcLightbox" onclick="closeTCLightbox()">
+        <div class="tc-lightbox-container" onclick="event.stopPropagation()">
+            <p>All the information on this website is published in good faith and for general information purpose only. No information, contacts, or user behaviour will be passed on to third parties. New Cameron does not make any warranties about the completeness, reliability and accuracy of this information. Any action you take upon the information you find on this website is at your own risk. NC will not be liable for any losses and/or damages in connection with the use of our website. All images are courtesy the artists. NC is L J Köhnke and J Schmeller. If you want more information or have any questions about our site's disclaimer, please feel free to contact us by email at newcameron1@protonmail.com.</p>
+            <div class="tc-lightbox-close" onclick="closeTCLightbox()">×</div>
+        </div>
+    </div>
+
+    <footer>
+        <a class="footer-link" onclick="openTCLightbox()">T&C</a>
+    </footer>
+
+    <script>
+        let currentImageIndex = -1;
+        let currentImageList = [];
+        let lastViewedImages = {}; // Speichert das zuletzt gesehene Bild pro Ausstellung
+
+        // Scrollen der linken Spalte mit Mausrad überall möglich
+        const sidebar = document.querySelector('.exhibitions-sidebar');
+        
+        window.addEventListener('wheel', (e) => {
+            // Scrolle die Sidebar wenn keine Lightbox offen ist
+            const lightbox = document.getElementById('lightbox');
+            if (!lightbox.classList.contains('active')) {
+                sidebar.scrollTop += e.deltaY;
+            }
+        }, { passive: true });
+
+        // Generiere Bildlisten für die Radio Ausstellung
+        const radioImages = [
+            '1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg',
+            '6.jpg', '7.jpg', '8.jpg', '9.jpg', '10.jpg',
+            '11.jpg', '12.jpg', '13.jpg', '14.jpg', '15.jpg',
+            '16.jpg', '17.jpg', '18.jpg', '19.jpg', '20.jpg'
+        ];
+
+        const imageList = document.getElementById('images-0');
+        
+        radioImages.forEach((imageName, idx) => {
+            const imageItem = document.createElement('div');
+            imageItem.className = 'image-item';
+            imageItem.textContent = imageName;
+            imageItem.dataset.imageName = imageName;
+            imageItem.dataset.exhibitionId = 0;
+            imageItem.onclick = (e) => {
+                e.stopPropagation();
+                const allImages = Array.from(imageList.querySelectorAll('.image-item'));
+                currentImageList = allImages;
+                currentImageIndex = allImages.indexOf(imageItem);
+                showImage(imageName, 0);
+                updateActiveImage();
+                clearPreview();
+                
+                lastViewedImages[0] = {
+                    imageName: imageName,
+                    index: currentImageIndex
+                };
+            };
+            
+            imageItem.onmouseover = () => {
+                showPreview(imageName);
+            };
+            
+            imageItem.onmouseout = () => {
+                clearPreview();
+            };
+            
+            imageList.appendChild(imageItem);
+        });
+
+        // Zeige Bild 1.jpg beim Laden
+        window.addEventListener('load', function() {
+            const imageList = document.getElementById('images-0');
+            const allImages = Array.from(imageList.querySelectorAll('.image-item'));
+            
+            if (allImages.length > 0) {
+                // Zeige immer das erste Bild (1.jpg)
+                currentImageList = allImages;
+                currentImageIndex = 0;
+                
+                const firstImageName = allImages[0].dataset.imageName;
+                showImage(firstImageName, 0);
+                updateActiveImage();
+                
+                lastViewedImages[0] = {
+                    imageName: firstImageName,
+                    index: 0
+                };
+            }
+        });
+
+        function toggleExhibition(element, id) {
+            // Toggle Bildliste
+            const parent = element.parentElement;
+            const imageList = parent.querySelector('.image-list');
+            const allImageLists = document.querySelectorAll('.image-list');
+            
+            allImageLists.forEach(list => {
+                if (list !== imageList) {
+                    list.classList.remove('active');
+                }
+            });
+            
+            const wasActive = imageList.classList.contains('active');
+            imageList.classList.toggle('active');
+            
+            // Wenn Liste geöffnet wird
+            if (!wasActive && imageList.classList.contains('active')) {
+                const allImages = Array.from(imageList.querySelectorAll('.image-item'));
+                currentImageList = allImages;
+                
+                // Prüfe ob es ein zuletzt gesehenes Bild gibt
+                if (lastViewedImages[id]) {
+                    currentImageIndex = lastViewedImages[id].index;
+                    showImage(lastViewedImages[id].imageName, id);
+                } else {
+                    // Sonst zeige erstes Bild
+                    const firstImage = imageList.querySelector('.image-item');
+                    if (firstImage) {
+                        currentImageIndex = 0;
+                        showImage(firstImage.dataset.imageName, id);
+                        lastViewedImages[id] = {
+                            imageName: firstImage.dataset.imageName,
+                            index: 0
+                        };
+                    }
+                }
+                updateActiveImage();
+            }
+        }
+
+        function showImage(imageName, exhibitionId) {
+            const imageDisplay = document.getElementById('imageDisplay');
+            const displayedImage = document.getElementById('displayedImage');
+            const imageCaption = document.getElementById('imageCaption');
+
+            // Lade Bild aus dem images Ordner
+            displayedImage.src = 'images/' + imageName;
+            
+            // Update Bildbeschriftung basierend auf Bildnamen
+            const imageNumber = parseInt(imageName.split('.')[0]);
+            const artistName = document.getElementById('artistName');
+            const artworkTitle = document.getElementById('artworkTitle');
+            const artworkMaterials = document.getElementById('artworkMaterials');
+            const artworkDimensions = document.getElementById('artworkDimensions');
+            
+            if (imageNumber >= 1 && imageNumber <= 3) {
+                artistName.textContent = 'Matthias Holznagel';
+                artworkTitle.innerHTML = '<span class="artwork-title">Hardwear of I soul</span>, <span id="artworkYear">2025</span>';
+                artworkMaterials.textContent = 'lime, city';
+                artworkDimensions.textContent = 'variable';
+            } else if (imageNumber >= 4 && imageNumber <= 20) {
+                artistName.textContent = 'Hagen Eberle';
+                artworkTitle.innerHTML = '<span class="artwork-title">No heels no reels</span>, <span id="artworkYear">2025</span>';
+                artworkMaterials.textContent = 'outlets, timers, plugs,';
+                artworkDimensions.textContent = 'bulbs\ncircular, 1/20';
+            }
+            
+            imageDisplay.classList.add('active');
+            imageCaption.classList.add('active');
+        }
+
+        function updateActiveImage() {
+            // Entferne ALLE aktiven Klassen von ALLEN Bildern in ALLEN Ausstellungen
+            document.querySelectorAll('.image-item').forEach(item => {
+                item.classList.remove('active-image');
+            });
+            
+            // Setze aktive Klasse NUR auf das aktuell angezeigte Bild
+            if (currentImageIndex >= 0 && currentImageList[currentImageIndex]) {
+                currentImageList[currentImageIndex].classList.add('active-image');
+            }
+        }
+
+        function previewNavigate(direction) {
+            if (currentImageList.length === 0) return;
+            
+            // Entferne vorherige Preview-Klassen in der Liste
+            document.querySelectorAll('.image-item').forEach(item => {
+                item.classList.remove('preview-next', 'preview-prev');
+            });
+            
+            let previewIndex = currentImageIndex + direction;
+            
+            // Wrap around
+            if (previewIndex < 0) previewIndex = currentImageList.length - 1;
+            if (previewIndex >= currentImageList.length) previewIndex = 0;
+            
+            if (currentImageList[previewIndex]) {
+                if (direction > 0) {
+                    currentImageList[previewIndex].classList.add('preview-next');
+                } else {
+                    currentImageList[previewIndex].classList.add('preview-prev');
+                }
+                
+                // Zeige Preview-Bild
+                const previewImageName = currentImageList[previewIndex].dataset.imageName;
+                showPreview(previewImageName);
+            }
+        }
+
+        function showPreview(imageName) {
+            const previewOverlay = document.getElementById('previewOverlay');
+            const previewImage = document.getElementById('previewImage');
+            
+            previewImage.src = 'images/' + imageName;
+            previewOverlay.classList.add('active');
+        }
+
+        function clearPreview() {
+            const previewOverlay = document.getElementById('previewOverlay');
+            previewOverlay.classList.remove('active');
+            
+            document.querySelectorAll('.image-item').forEach(item => {
+                item.classList.remove('preview-next', 'preview-prev');
+            });
+        }
+
+        function navigateImage(direction) {
+            if (currentImageList.length === 0) return;
+            
+            currentImageIndex += direction;
+            
+            // Wrap around
+            if (currentImageIndex < 0) currentImageIndex = currentImageList.length - 1;
+            if (currentImageIndex >= currentImageList.length) currentImageIndex = 0;
+            
+            const imageName = currentImageList[currentImageIndex].dataset.imageName;
+            const exhibitionId = parseInt(currentImageList[currentImageIndex].dataset.exhibitionId);
+            showImage(imageName, exhibitionId);
+            updateActiveImage();
+            clearPreview();
+            
+            // Speichere zuletzt gesehenes Bild
+            lastViewedImages[exhibitionId] = {
+                imageName: imageName,
+                index: currentImageIndex
+            };
+        }
+
+        function downloadDocument(event, docType) {
+            event.stopPropagation();
+            // Öffne Press Release PDF
+            window.open('Press_Release_Radio_GINY.pdf', '_blank');
+        }
+
+        function subscribeNewsletter(event) {
+            event.preventDefault();
+            const email = event.target.querySelector('input').value;
+            
+            // Erstelle mailto Link mit Email-Adresse im Betreff
+            const mailtoLink = `mailto:newcameron1@protonmail.com?subject=Newsletter Subscription&body=New subscriber: ${encodeURIComponent(email)}`;
+            window.location.href = mailtoLink;
+            
+            event.target.reset();
+        }
+
+        function openLightbox(event) {
+            // Verhindere Öffnung wenn auf Pfeil geklickt wurde
+            if (event.target.classList.contains('image-navigation')) {
+                return;
+            }
+            
+            const displayedImage = document.getElementById('displayedImage');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImage = document.getElementById('lightboxImage');
+            
+            lightboxImage.src = displayedImage.src;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+        }
+
+        function openTCLightbox() {
+            const tcLightbox = document.getElementById('tcLightbox');
+            tcLightbox.classList.add('active');
+        }
+
+        function closeTCLightbox() {
+            const tcLightbox = document.getElementById('tcLightbox');
+            tcLightbox.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
