@@ -114,6 +114,7 @@
         .exhibition-title {
             cursor: pointer;
             display: inline-block;
+            text-decoration: underline;
         }
 
         .exhibition-item p {
@@ -180,8 +181,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            max-width: 555px;
-            max-height: 740px;
+            max-width: 277.5px;
+            max-height: 370px;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s;
@@ -193,16 +194,16 @@
         }
 
         .preview-overlay img {
-            max-width: 555px;
-            max-height: 740px;
+            max-width: 277.5px;
+            max-height: 370px;
             width: auto;
             height: auto;
             object-fit: contain;
         }
 
         .image-display {
-            max-width: 555px;
-            max-height: 740px;
+            max-width: 277.5px;
+            max-height: 370px;
             display: none;
             position: relative;
             cursor: pointer;
@@ -213,8 +214,8 @@
         }
 
         .image-display img {
-            max-width: 555px;
-            max-height: 740px;
+            max-width: 277.5px;
+            max-height: 370px;
             width: auto;
             height: auto;
             object-fit: contain;
@@ -324,8 +325,8 @@
 
         .image-caption {
             position: absolute;
-            left: calc(50% + 277.5px + 5px);
-            top: calc(50% - 208px);
+            left: calc(50% + 138.75px + 5px);
+            top: calc(50% - 185px);
             max-width: 300px;
             display: none;
         }
@@ -358,7 +359,7 @@
                     <p><span class="upcoming-blink">Upcoming:</span></p>
                     <p><strong class="exhibition-title-text">Radio</strong></p>
                     <p>Printed matter</p>
-                    <p>published in conjunction with</p>
+                    <p>published in conjunction to</p>
                 </div>
             </div>
 
@@ -411,13 +412,6 @@
         <div class="lightbox-container" onclick="event.stopPropagation()">
             <img src="" alt="Full Size Image" id="lightboxImage">
             <div class="lightbox-close" onclick="closeLightbox()">×</div>
-        </div>
-    </div>
-
-    <div class="tc-lightbox" id="tcLightbox" onclick="closeTCLightbox()">
-        <div class="tc-lightbox-container" onclick="event.stopPropagation()">
-            <p>All the information on this website is published in good faith and for general information purpose only. No information, contacts, or user behaviour will be passed on to third parties. New Cameron does not make any warranties about the completeness, reliability and accuracy of this information. Any action you take upon the information you find on this website is at your own risk. NC will not be liable for any losses and/or damages in connection with the use of our website. All images are courtesy the artists. NC is L J Köhnke and J Schmeller. If you want more information or have any questions about our site's disclaimer, please feel free to contact us by email at newcameron1@protonmail.com.</p>
-            <div class="tc-lightbox-close" onclick="closeTCLightbox()">×</div>
         </div>
     </div>
 
@@ -687,16 +681,6 @@
         function closeLightbox() {
             const lightbox = document.getElementById('lightbox');
             lightbox.classList.remove('active');
-        }
-
-        function openTCLightbox() {
-            const tcLightbox = document.getElementById('tcLightbox');
-            tcLightbox.classList.add('active');
-        }
-
-        function closeTCLightbox() {
-            const tcLightbox = document.getElementById('tcLightbox');
-            tcLightbox.classList.remove('active');
         }
     </script>
 </body>
